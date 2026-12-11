@@ -99,8 +99,8 @@ section.block{padding:28px 0}
 
 .phase{margin-bottom:28px}
 .phase-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
-.phase-head h3{font-size:19px}
-.phase-head .rng{font-family:var(--f-mono);font-size:12px;color:var(--bg);background:var(--r);padding:1px 8px;border-radius:99px}
+.phase-head h3{font-size:19px;border-left:4px solid var(--ph,var(--r));padding-left:10px}
+.phase-head .rng{font-family:var(--f-mono);font-size:12px;color:var(--bg);background:var(--ph,var(--r));padding:1px 8px;border-radius:99px}
 .phase-head p{margin:0;color:var(--dim);font-size:14px;flex-basis:100%}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .ucard{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:var(--text);text-decoration:none!important;transition:transform .15s,border-color .15s}
@@ -393,13 +393,16 @@ function unitCard(u) {
     </div></a>`;
 }
 
+// 六部色（2026-12-11 EP01 驗收後由系列 style.json 回寫）：只影響部標題左線與集數範圍標籤
+const phStyle = ph => ph.color ? ` style="--ph:${esc(ph.color)}"` : "";
+
 function viewHome() {
   const playlist = window.SERIES_PLAYLIST ? `<a class="btn ghost" href="${esc(window.SERIES_PLAYLIST)}" target="_blank" rel="noopener">系列播放清單 ↗</a>` : "";
   const ready = UNITS.filter(hasVideo).length;
   const tr = ytId(window.SERIES_TRAILER);
   const trailer = tr ? `<a class="btn" href="https://www.youtube.com/watch?v=${tr}" target="_blank" rel="noopener">▶ 系列前導片 ↗</a>` : "";
   const phases = SERIES.phases.map(ph => `
-    <div class="phase">
+    <div class="phase"${phStyle(ph)}>
       <div class="phase-head"><h3>${esc(ph.name)}</h3><span class="rng">${ph.range}</span><p>${esc(ph.desc)}</p></div>
       <div class="cards">${UNITS.filter(u => u.phase === ph.id).map(unitCard).join("")}</div>
     </div>`).join("");
@@ -577,7 +580,7 @@ function viewRoute() {
   const dotLabel = { live: "可觀看", done: "影片完成", plan: "規劃中" };
   const phases = SERIES.phases.map(ph => {
     const us = UNITS.filter(u => u.phase === ph.id);
-    return `<div class="rphase">
+    return `<div class="rphase"${phStyle(ph)}>
       <div class="phase-head"><h3>${esc(ph.name)}</h3><span class="rng">${ph.range}</span><p>${esc(ph.desc)}</p></div>
       <ol class="rlist">${us.map(u => { const p = progress(u), d = dot(u); return `<li class="rrow">
         <span class="rdot ${d}" title="${dotLabel[d]}">EP${pad2(u.no)}</span>
